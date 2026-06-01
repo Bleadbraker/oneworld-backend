@@ -10,16 +10,11 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*", methods: ["GET", "POST"] } });
 
 // =========================================================================
-// 🛑 STEP 1: PASTE YOUR ACTUAL MONGODB ATLAS LINK INSIDE THE QUOTES BELOW 🛑
-// Replace the placeholder text with your real link. 
-// CRITICAL: Make sure you remove the < > brackets around your password!
-// Example: "mongodb+srv://admin:MySecretPass123@cluster0.abcde.mongodb.net/oneworld"
+// 🛑 MONGODB ATLAS LINK 🛑
+// We added process.env.MONGO_URI so Render can securely inject the database link, 
+// but it will safely fall back to your hardcoded link if needed!
 // =========================================================================
-
-
-const MONGO_URL = "mongodb+srv://admin:Lw5pCbCvFdrf17cb@cluster0.lzntn08.mongodb.net/?appName=Cluster0";
-
-// =========================================================================
+const MONGO_URL = process.env.MONGO_URI || "mongodb+srv://admin:Lw5pCbCvFdrf17cb@cluster0.lzntn08.mongodb.net/?appName=Cluster0";
 
 // --- MONGODB CONNECTION WITH ERROR DETECTOR ---
 mongoose.connect(MONGO_URL)
@@ -113,4 +108,10 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(5001, () => console.log(`🚀 Backend is LIVE on port 5001`));
+// =========================================================================
+// 🛑 DYNAMIC PORT FIX 🛑
+// This tells the server to listen to whatever door Render assigns it, 
+// but falls back to 5001 if you run it locally on your Mac!
+// =========================================================================
+const PORT = process.env.PORT || 5001;
+server.listen(PORT, () => console.log(`🚀 Backend is LIVE on port ${PORT}`));
